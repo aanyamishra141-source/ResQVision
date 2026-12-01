@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ResQVision | Command Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/app.css') }}">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body class="command-body">
+<div class="app-shell">
+<header class="topbar">
+ <a class="brand" href="/"><span class="brand-mark"><i></i><i></i><i></i></span><span>RESQ<span class="brand-accent">VISION</span><small>DISASTER RESPONSE NETWORK</small></span></a>
+ <nav class="main-nav"><a class="active" href="/command-centre">Command Centre</a><a href="/dashboard">Overview</a><a href="/mission-setup">Planning</a><a href="/zones">Zones</a><a href="/squads">Resources</a><a href="/mission-report">Reports</a></nav>
+ <div class="top-status"><span class="live-dot"></span> SYSTEM ONLINE <span class="top-divider"></span><span id="clock">00:00</span></div>
+</header>
+<main class="command-layout">
+ <section class="viewport-wrap">
+  <div class="viewport-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> LIVE TACTICAL ENVIRONMENT</div><h1>Disaster <em>Command</em></h1><p class="subline">RIDGE SECTOR 04 <span>•</span> SIMULATED RESPONSE ZONE <span>•</span> TERRAIN MODEL ACTIVE</p></div>
+   <div class="view-actions"><span class="algo-chip">ROUTING · <b>A*</b></span><button class="icon-btn" id="zoomOut" title="Zoom out">−</button><button class="icon-btn" id="zoomIn" title="Zoom in">＋</button><button class="icon-btn" id="cameraReset" title="Reset camera">⌖ <span>RESET VIEW</span></button><button class="icon-btn active" id="routeToggle" title="Toggle A* routes">⌁ <span>A* ROUTES</span></button><button class="icon-btn active" id="labelToggle" title="Toggle labels">◎ <span>LABELS</span></button></div>
+  </div>
+  <div id="scene-wrap"><div id="scene"></div><div class="scene-vignette"></div>
+   <div class="scene-badge"><span class="pulse"></span> LIVE SIMULATION <span class="badge-divider"></span><span id="sceneTick">T+ 00:00</span></div>
+   <div class="scene-coordinates">RIDGE SECTOR 04<br><span>12° 58' N / 77° 35' E</span></div>
+   <div class="scene-hint">DRAG TO ORBIT <span>•</span> + / − TO ZOOM <span>•</span> CLICK TO INSPECT</div>
+   <div class="scene-legend"><span><i class="legend-dot survivor"></i>SURVIVOR ZONE</span><span><i class="legend-dot squad"></i>SQUAD ROUTE</span><span><i class="legend-dot ambulance"></i>AMBULANCE ROUTE</span><span><i class="legend-dot hazard"></i>HAZARD</span></div>
+   <div id="sceneToast" class="scene-toast"></div>
+  </div>
+  <div class="bottom-controls">
+   <div class="control-group"><button class="control-btn primary" id="playPause"><span class="play-icon">Ⅱ</span> PAUSE SIM</button><button class="control-btn" id="stepBtn">+1 TICK</button><button class="control-btn" id="resetBtn">↺ RESET</button></div>
+   <div class="control-group event-controls"><span class="toolbar-label">TRIGGER EVENT</span><select id="eventZone" aria-label="Event target zone"><option value="Z-02">Collapsed Block</option><option value="Z-01">North Ridge</option><option value="Z-03">East Slope</option><option value="Z-04">Market Street</option><option value="Z-05">Riverside Homes</option><option value="Z-06">South Access</option></select><button class="event-btn collapse" data-event="BUILDING_COLLAPSE">▧ COLLAPSE</button><button class="event-btn slide" data-event="LANDSLIDE">◢ LANDSLIDE</button><button class="event-btn rock" data-event="ROCKFALL">◆ ROCKFALL</button></div>
+  </div>
+ </section>
+ <aside class="ops-panel">
+  <div class="panel-top"><div><div class="eyebrow">MISSION OVERVIEW</div><h2>Response <em>status</em></h2></div><span class="live-pill"><i></i> LIVE</span></div>
+  <div class="metric-grid"><div class="metric-card"><span>ACTIVE TEAMS</span><strong id="activeTeams">00</strong><small>OF 06 SQUADS</small></div><div class="metric-card"><span>SURVIVORS EXTRACTED</span><strong id="rescued">00<span class="metric-total" id="totalSurvivors"> / 17</span></strong><small>EXTRACTION PROGRESS</small></div><div class="metric-card alert-metric"><span>CRITICAL ZONES</span><strong id="criticalZones">02</strong><small>PRIORITY RESPONSE</small></div><div class="metric-card"><span>AMBULANCES</span><strong id="ambulanceCount">03</strong><small>MEDICAL UNITS</small></div></div>
+  <div class="algorithm-note"><span class="algo-mark">A*</span><div><b>Terrain-weighted A*</b><small>8-direction · octile heuristic · hazard avoidance</small></div></div><div class="panel-section zone-section"><div class="section-heading"><div><span class="section-kicker">01 / FIELD INTELLIGENCE</span><h3>Rescue zones</h3></div><span class="count-chip" id="zoneCount">06 ZONES</span></div><div id="zoneList" class="zone-list"></div></div>
+  <div class="panel-section unit-section"><div class="section-heading"><div><span class="section-kicker">02 / DEPLOYMENT</span><h3>Squad roster</h3></div></div><div id="teamList" class="team-list"></div></div>
+  <div class="dispatch-row"><select id="dispatchTeam" aria-label="Choose rescue squad"><option value="ALPHA">ALPHA</option><option value="BRAVO">BRAVO</option><option value="CHARLIE">CHARLIE</option><option value="DELTA">DELTA</option><option value="ECHO">ECHO</option><option value="FOXTROT">FOXTROT</option></select><select id="dispatchZone" aria-label="Choose rescue zone"><option value="Z-02">Z-02</option><option value="Z-04">Z-04</option><option value="Z-01">Z-01</option><option value="Z-03">Z-03</option><option value="Z-05">Z-05</option><option value="Z-06">Z-06</option></select><button id="dispatchSelected" class="dispatch-button">DISPATCH ↗</button></div>
+  <div class="selected-card" id="selectedCard"><div class="selected-top"><span class="section-kicker">SELECTED ASSET</span><span class="asset-id">NO SELECTION</span></div><strong>Select a zone or unit</strong><p>Click a marker in the 3D scene or an item in the lists to inspect its status and assignment.</p></div>
+  <div class="event-feed"><div class="section-heading"><div><span class="section-kicker">03 / EVENT STREAM</span><h3>Operations log</h3></div><span class="feed-live"><i></i> STREAM</span></div><div id="eventList" class="event-list"></div></div>
+ </aside>
+</main>
+<footer class="footerbar"><span>RESQVISION <b>SIMULATION BUILD 2.4</b></span><span>AGENT-BASED RESPONSE <i>•</i> TERRAIN-WEIGHTED A* <i>•</i> PROCEDURAL 3D</span><span>EDUCATIONAL SIMULATION <b>NOT FOR LIVE EMERGENCY USE</b></span></footer>
+</div>
+<script type="module" src="{{ url_for('static',filename='js/scene.js') }}"></script>
+</body></html>
